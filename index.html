@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>audio_exploration</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>template</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7516,279 +7516,221 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Project-4:-Starter-Notebook">Project 4: Starter Notebook<a class="anchor-link" href="#Project-4:-Starter-Notebook">¶</a></h1><p>This starter notebook contains some code that processes audio data and extracts features out of that data. It is not a necessary part for the rest of the project, but it provides good context of what each of the features represent and how audio is processed in the real world.</p>
-<p>You do not have to submit this notebook.</p>
+<h1 id="Sound,-Genre,-and-Popularity-Across-Spotify-Tracks">Sound, Genre, and Popularity Across Spotify Tracks<a class="anchor-link" href="#Sound,-Genre,-and-Popularity-Across-Spotify-Tracks">¶</a></h1><p><strong>Name(s)</strong>: Allen Condes</p>
+<p><strong>Website Link</strong>: <a href="https://allencondes.github.io/Spotify-genre-popularity/">https://allencondes.github.io/Spotify-genre-popularity/</a></p>
 </div>
 </div>
 </div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Setup:</strong> You will need <code>librosa</code> to run this starter code. <code>librosa</code> is a Python library that contains several audio/signal processing functions that allows us to extract features from raw audio files. The <code>dsc80</code> environment does not have <code>librosa</code> installed. In your terminal, run the following before running anything in this notebook:</p>
-<div class="highlight"><pre><span></span>conda<span class="w"> </span>activate<span class="w"> </span>dsc80
-pip<span class="w"> </span>install<span class="w"> </span>librosa
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>File Setup:</strong> Before running this notebook, make sure your project directory is structured as follows:</p>
-<pre><code>project4/
-├── audio_exploration.ipynb   ← this notebook
-├── your_notebook.ipynb       ← your main project notebook
-└── Data/
-    ├── music_tracks.csv
-    ├── artists.csv
-    └── audio_samples/
-        ├── blues.wav
-        ├── classical.wav
-        ├── country.wav
-        ├── disco.wav
-        ├── hiphop.wav
-        ├── jazz.wav
-        ├── metal.wav
-        ├── pop.wav
-        ├── reggae.wav
-        └── rock.wav
-</code></pre>
-<p>All paths in this notebook are relative to the project root. Make sure you open and run this notebook from that directory, not from inside <code>Data/</code>.</p>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">librosa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span><span class="p">,</span> <span class="n">GridSearchCV</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">classification_report</span><span class="p">,</span> <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">ConfusionMatrixDisplay</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="s1">'plotly'</span>
 
-<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'seaborn-v0_8-whitegrid'</span><span class="p">)</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">set_palette</span><span class="p">(</span><span class="s1">'Set2'</span><span class="p">)</span>
+<span class="c1"># from dsc80_utils import * # Feel free to uncomment and use this.</span>
+
+<span class="n">tracks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'Data/music_tracks.csv'</span><span class="p">)</span>
+<span class="n">artists</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'Data/artists.csv'</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Tracks shape:"</span><span class="p">,</span> <span class="n">tracks</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Artists shape:"</span><span class="p">,</span> <span class="n">artists</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">tracks</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<hr/>
-<h2 id="Step-0:-Audio-Exploration">Step 0: Audio Exploration<a class="anchor-link" href="#Step-0:-Audio-Exploration">¶</a></h2><p>Before diving into the dataset, it helps to understand where features like <code>energy</code>, <code>tempo</code>, and <code>acousticness</code> actually come from. Music services like Spotify compute these automatically from the raw audio signal, but what does that mean in practice?</p>
-<p>In this section we use a small subset of the Free Music Archive (FMA), a collection of Creative Commons-licensed tracks, to listen to real audio and extract a few features ourselves using <code>librosa</code>. The goal is to build intuition for the numbers you'll be analyzing for the rest of the project.</p>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Tracks shape: (114000, 22)
+Artists shape: (1162095, 5)
+</pre>
 </div>
 </div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ipd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-<span class="c1"># One 30-second sample per genre, from the GTZAN dataset (Creative Commons licensed)</span>
-<span class="n">audio_samples</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="n">f</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'.wav'</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span> <span class="sa">f</span><span class="s1">'Data/audio_samples/</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s1">'</span>
-    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="s1">'Data/audio_samples'</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'.wav'</span><span class="p">)</span>
-<span class="p">}</span>
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">audio_samples</span><span class="p">)</span><span class="si">}</span><span class="s1"> genres available:'</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">genre</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">audio_samples</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">genre</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">extract_audio_features</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Load up to `duration` seconds of audio from a URL and extract interpretable features."""</span>
-    <span class="n">y</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-    <span class="c1"># Higher BPM results in faster tempo, lower BPM result in lower tempo</span>
-    <span class="n">tempo</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">beat</span><span class="o">.</span><span class="n">beat_track</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">)</span>
-
-    <span class="c1"># A signal's root mean square (RMS) is directly associated with its energy or loudness</span>
-    <span class="n">loudness</span>  <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">rms</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-
-    <span class="c1"># The spectral centroid is the weighted mean frequency of a signal</span>
-    <span class="c1"># A higher centroid means there is more energy concentrated in higher frequencies, making the signal sound "brighter"</span>
-    <span class="n">brightness</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">spectral_centroid</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-
-    <span class="c1"># The zero crossing rate (ZCR) indicates how often an audio signal changes its sign</span>
-    <span class="c1"># A higher ZCR represents harsher/more percusive sounds (e.g. drum hits, distorted guitars)</span>
-    <span class="c1"># A lower ZCR indicates smoother sounds (e.g bass)</span>
-    <span class="n">roughness</span>  <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">zero_crossing_rate</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-
-
-    <span class="k">return</span> <span class="p">{</span>
-        <span class="s1">'tempo'</span><span class="p">:</span>      <span class="nb">float</span><span class="p">(</span><span class="n">tempo</span><span class="p">),</span>
-        <span class="s1">'loudness'</span><span class="p">:</span>   <span class="nb">float</span><span class="p">(</span><span class="n">loudness</span><span class="p">),</span>
-        <span class="s1">'brightness'</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">brightness</span><span class="p">),</span>
-        <span class="s1">'roughness'</span><span class="p">:</span>  <span class="nb">float</span><span class="p">(</span><span class="n">roughness</span><span class="p">),</span>
-    <span class="p">}</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Listen to any sample — change the genre to explore</span>
-<span class="n">EXAMPLE_GENRE</span> <span class="o">=</span> <span class="s1">'jazz'</span>  <span class="c1"># try any of the 10 genres available!</span>
-
-<span class="n">filepath</span> <span class="o">=</span> <span class="n">audio_samples</span><span class="p">[</span><span class="n">EXAMPLE_GENRE</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Playing: </span><span class="si">{</span><span class="n">filepath</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-<span class="n">ipd</span><span class="o">.</span><span class="n">display</span><span class="p">(</span><span class="n">ipd</span><span class="o">.</span><span class="n">Audio</span><span class="p">(</span><span class="n">filepath</span><span class="p">))</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Extract features from the example track</span>
-<span class="n">features</span> <span class="o">=</span> <span class="n">extract_audio_features</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Features for </span><span class="si">{</span><span class="n">EXAMPLE_GENRE</span><span class="si">}</span><span class="s1">:'</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">features</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Compare features across all 10 genres</span>
-<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">genre</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">audio_samples</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">feats</span> <span class="o">=</span> <span class="n">extract_audio_features</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-    <span class="n">feats</span><span class="p">[</span><span class="s1">'genre'</span><span class="p">]</span> <span class="o">=</span> <span class="n">genre</span>
-    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">feats</span><span class="p">)</span>
-
-<span class="n">audio_comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'genre'</span><span class="p">)</span>
-<span class="n">audio_comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What do these features tell us?</strong></p>
-<table>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
 <thead>
-<tr>
-<th>Feature</th>
-<th>What it measures</th>
-<th>High value</th>
-<th>Low value</th>
+<tr style="text-align: right;">
+<th></th>
+<th>Unnamed: 0</th>
+<th>track_id</th>
+<th>artists</th>
+<th>album_name</th>
+<th>track_name</th>
+<th>popularity</th>
+<th>duration_ms</th>
+<th>release_date</th>
+<th>explicit</th>
+<th>danceability</th>
+<th>...</th>
+<th>loudness</th>
+<th>mode</th>
+<th>speechiness</th>
+<th>acousticness</th>
+<th>instrumentalness</th>
+<th>liveness</th>
+<th>valence</th>
+<th>tempo</th>
+<th>time_signature</th>
+<th>track_genre</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>tempo</code></td>
-<td>Beats per minute</td>
-<td>Fast (dance, metal)</td>
-<td>Slow (ambient, classical)</td>
+<th>0</th>
+<td>0</td>
+<td>5SuOikwiRyPMVoIQDJUgSV</td>
+<td>Gen Hoshino</td>
+<td>Comedy</td>
+<td>Comedy</td>
+<td>73</td>
+<td>230666</td>
+<td>1974</td>
+<td>False</td>
+<td>0.676</td>
+<td>...</td>
+<td>-6.746</td>
+<td>0</td>
+<td>0.1430</td>
+<td>0.0322</td>
+<td>0.000001</td>
+<td>0.3580</td>
+<td>0.715</td>
+<td>87.917</td>
+<td>4</td>
+<td>acoustic</td>
 </tr>
 <tr>
-<td><code>loudness</code></td>
-<td>RMS energy of the signal</td>
-<td>Loud, intense tracks</td>
-<td>Quiet, delicate tracks</td>
+<th>1</th>
+<td>1</td>
+<td>4qPNDBW1i3p13qLCt0Ki3A</td>
+<td>Ben Woodward</td>
+<td>Ghost (Acoustic)</td>
+<td>Ghost - Acoustic</td>
+<td>55</td>
+<td>149610</td>
+<td>1995-04</td>
+<td>False</td>
+<td>0.420</td>
+<td>...</td>
+<td>-17.235</td>
+<td>1</td>
+<td>0.0763</td>
+<td>0.9240</td>
+<td>0.000006</td>
+<td>0.1010</td>
+<td>0.267</td>
+<td>77.489</td>
+<td>4</td>
+<td>acoustic</td>
 </tr>
 <tr>
-<td><code>brightness</code></td>
-<td>Spectral centroid</td>
-<td>Thin, bright, treble-heavy</td>
-<td>Warm, bass-heavy, muffled</td>
+<th>2</th>
+<td>2</td>
+<td>1iJBSr7s7jYXzM8EGcbK5b</td>
+<td>Ingrid Michaelson;ZAYN</td>
+<td>To Begin Again</td>
+<td>To Begin Again</td>
+<td>57</td>
+<td>210826</td>
+<td>1973</td>
+<td>False</td>
+<td>0.438</td>
+<td>...</td>
+<td>-9.734</td>
+<td>1</td>
+<td>0.0557</td>
+<td>0.2100</td>
+<td>0.000000</td>
+<td>0.1170</td>
+<td>0.120</td>
+<td>76.332</td>
+<td>4</td>
+<td>acoustic</td>
 </tr>
 <tr>
-<td><code>roughness</code></td>
-<td>Zero-crossing rate</td>
-<td>Noisy, harsh, percussive</td>
-<td>Smooth, tonal, sustained</td>
+<th>3</th>
+<td>3</td>
+<td>6lfxq3CG4xtTiEg7opyCyx</td>
+<td>Kina Grannis</td>
+<td>Crazy Rich Asians (Original Motion Picture Sou...</td>
+<td>Can't Help Falling In Love</td>
+<td>71</td>
+<td>201933</td>
+<td>2018-08-10</td>
+<td>False</td>
+<td>0.266</td>
+<td>...</td>
+<td>-18.515</td>
+<td>1</td>
+<td>0.0363</td>
+<td>0.9050</td>
+<td>0.000071</td>
+<td>0.1320</td>
+<td>0.143</td>
+<td>181.740</td>
+<td>3</td>
+<td>acoustic</td>
+</tr>
+<tr>
+<th>4</th>
+<td>4</td>
+<td>5vjLSffimiIP26QG5WcN2K</td>
+<td>Chord Overstreet</td>
+<td>Hold On</td>
+<td>Hold On</td>
+<td>82</td>
+<td>198853</td>
+<td>2017-02-03</td>
+<td>False</td>
+<td>0.618</td>
+<td>...</td>
+<td>-9.681</td>
+<td>1</td>
+<td>0.0526</td>
+<td>0.4690</td>
+<td>0.000000</td>
+<td>0.0829</td>
+<td>0.167</td>
+<td>NaN</td>
+<td>4</td>
+<td>acoustic</td>
 </tr>
 </tbody>
 </table>
-<p>These raw features are building blocks. Spotify's <code>energy</code>, <code>danceability</code>, and <code>acousticness</code> are higher-level interpretations computed from combinations of these and many more signal features using proprietary algorithms. The values you extracted above won't match the Spotify dataset exactly, but they encode similar information and point in the same direction.</p>
+<p>5 rows × 22 columns</p>
 </div>
 </div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<hr/>
-<h2 id="Extra:-Visualizing-the-Audio-Signal">Extra: Visualizing the Audio Signal<a class="anchor-link" href="#Extra:-Visualizing-the-Audio-Signal">¶</a></h2><p>You do not have to understand this section for the project. It shows what the audio signals actually look like and introduces the Mel spectrogram as a way to visualize frequency content over time.</p>
 </div>
 </div>
 </div>
@@ -7799,10 +7741,7 @@ pip<span class="w"> </span>install<span class="w"> </span>librosa
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Visualizing-Audio-with-Mel-Spectrograms">Visualizing Audio with Mel Spectrograms<a class="anchor-link" href="#Visualizing-Audio-with-Mel-Spectrograms">¶</a></h4><p>A <strong>spectrogram</strong> shows how the frequency content of a sound changes over time: the x-axis is time, the y-axis is frequency, and the color represents how loud each frequency is at each moment.</p>
-<p>The <strong>Mel</strong> part refers to the frequency scale. Human hearing is not linear, we're much more sensitive to differences in low frequencies than high ones. The Mel scale compresses the high end and expands the low end to match how we actually perceive sound. This makes Mel spectrograms more useful for music analysis than raw spectrograms.</p>
-<p><em>Brighter colors = more energy at that frequency. Dark regions = silence or very low energy.</em></p>
-<p>Mel spectrograms are behind many real-world audio applications: Shazam, for instance, identifies songs by matching spectrogram "fingerprints" from a noisy recording against a database of clean references. They're also how platforms like YouTube and Spotify automatically detect whether a clip contains speech, music, or explicit content at scale.</p>
+<h2 id="Step-1:-Introduction">Step 1: Introduction<a class="anchor-link" href="#Step-1:-Introduction">¶</a></h2>
 </div>
 </div>
 </div>
@@ -7811,62 +7750,666 @@ pip<span class="w"> </span>install<span class="w"> </span>librosa
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Visualize the audio signal two ways:</span>
-<span class="c1"># 1. Waveform: raw amplitude over time — shows loudness and rhythm structure</span>
-<span class="c1"># 2. Mel spectrogram: frequency content over time — shows which pitches/frequencies are active</span>
-<span class="n">y</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Step 1: Introduction</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="c1">### Research Question</span>
+<span class="c1"># Across five musically distinct Spotify genres (**hip-hop**, **classical**, **house**, **acoustic**, and **metal**), how does track **popularity** relate to **danceability**, **energy**, and **explicit** content—and does a positive association between **danceability** and **popularity** hold within individual genres or reflect confounding by genre?</span>
 
-<span class="n">librosa</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">waveshow</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"steelblue"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Waveform — </span><span class="si">{</span><span class="n">EXAMPLE_GENRE</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Amplitude"</span><span class="p">)</span>
+<span class="c1">### Why This Matters</span>
+<span class="c1"># On streaming platforms, audio features like **danceability** and **energy** mean very different things depending on genre context (for example, high-energy **metal** vs. high-energy **house**, or rhythmic **hip-hop** vs. **classical**). Understanding whether **popularity** tracks with features like **danceability** overall or within specific genres helps artists, producers, and curators avoid misreading cross-genre trends as universal rules for mainstream reach.</span>
 
-<span class="n">S_dB</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">power_to_db</span><span class="p">(</span><span class="n">librosa</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">melspectrogram</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">),</span> <span class="n">ref</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
-<span class="n">img</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">specshow</span><span class="p">(</span><span class="n">S_dB</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">x_axis</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">y_axis</span><span class="o">=</span><span class="s2">"mel"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"magma"</span><span class="p">)</span>
-<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mel Spectrogram — </span><span class="si">{</span><span class="n">EXAMPLE_GENRE</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"</span><span class="si">%+2.0f</span><span class="s2"> dB"</span><span class="p">)</span>
-
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="c1">### Dataset Overview &amp; Relevant Columns</span>
+<span class="c1"># `music_tracks.csv` contains **114,000** rows and **22** columns spanning **114** genres (and is paired with `artists.csv`, which has **1,162,095** artist rows and **5** columns). Filtering to our **5** chosen genres narrows the working subset while preserving sharp sonic contrasts. Key columns relevant to our question include:</span>
+<span class="c1"># - **`track_genre`** (nominal categorical): Spotify's genre label for the track entry (we select 5 distinct genres).</span>
+<span class="c1"># - **`popularity`** (quantitative, 0–100): Spotify track popularity based on play volume and recency.</span>
+<span class="c1"># - **`danceability`** (quantitative, 0.0–1.0): Suitability for dancing based on tempo, rhythm stability, and beat strength.</span>
+<span class="c1"># - **`energy`** (quantitative, 0.0–1.0): Perceptual intensity and activity level of the track.</span>
+<span class="c1"># - **`explicit`** (boolean): Whether the track has explicit content (`True`/`False`).</span>
+<span class="c1"># - **`tempo`** (quantitative, BPM) &amp; **`track_id`** (identifier): Useful for checking missingness (`tempo` has 22,114 missing values across the full dataset) and avoiding duplicate-track pitfalls.</span>
 </pre></div>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Waveforms across all genres — notice how metal/rock are dense and chaotic,</span>
-<span class="c1"># while classical and jazz have more structured, quieter passages</span>
-<span class="n">genres_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">audio_samples</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">genres_list</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Load music_tracks.csv and inspect the full dataset and 5-genre subset</span>
+<span class="n">tracks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'Data/music_tracks.csv'</span><span class="p">)</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">chosen_genres</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'hip-hop'</span><span class="p">,</span> <span class="s1">'classical'</span><span class="p">,</span> <span class="s1">'house'</span><span class="p">,</span> <span class="s1">'acoustic'</span><span class="p">,</span> <span class="s1">'metal'</span><span class="p">]</span>
+<span class="n">relevant_cols</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'track_id'</span><span class="p">,</span> <span class="s1">'track_name'</span><span class="p">,</span> <span class="s1">'artists'</span><span class="p">,</span> <span class="s1">'track_genre'</span><span class="p">,</span>
+    <span class="s1">'popularity'</span><span class="p">,</span> <span class="s1">'danceability'</span><span class="p">,</span> <span class="s1">'energy'</span><span class="p">,</span> <span class="s1">'explicit'</span><span class="p">,</span> <span class="s1">'tempo'</span>
+<span class="p">]</span>
 
-<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">genre</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">genres_list</span><span class="p">):</span>
-    <span class="n">y</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">librosa</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">waveshow</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">genre</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">labelpad</span><span class="o">=</span><span class="mi">55</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
+<span class="n">subset</span> <span class="o">=</span> <span class="n">tracks</span><span class="p">[</span><span class="n">tracks</span><span class="p">[</span><span class="s1">'track_genre'</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">chosen_genres</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
-<span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Time (s)"</span><span class="p">)</span>
-<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"Waveforms by Genre"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Full dataset shape: </span><span class="si">{</span><span class="n">tracks</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Chosen genres (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chosen_genres</span><span class="p">)</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">chosen_genres</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Subset shape: </span><span class="si">{</span><span class="n">subset</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Genre counts in subset:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">subset</span><span class="p">[</span><span class="s1">'track_genre'</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Missing values in subset (relevant columns):"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">subset</span><span class="p">[</span><span class="n">relevant_cols</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
 </div>
 </div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Full dataset shape: (114000, 22)
+Chosen genres (5): ['hip-hop', 'classical', 'house', 'acoustic', 'metal']
+Subset shape: (5000, 22)
+
+Genre counts in subset:
+track_genre
+acoustic     1000
+classical    1000
+hip-hop      1000
+house        1000
+metal        1000
+Name: count, dtype: int64
+
+Missing values in subset (relevant columns):
+track_id           0
+track_name         0
+artists            0
+track_genre        0
+popularity         0
+danceability       0
+energy             0
+explicit           0
+tempo           1067
+dtype: int64
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-2:-Data-Cleaning-and-Exploratory-Data-Analysis">Step 2: Data Cleaning and Exploratory Data Analysis<a class="anchor-link" href="#Step-2:-Data-Cleaning-and-Exploratory-Data-Analysis">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Step 2: Data Cleaning and Exploratory Data Analysis</span>
+
+<span class="c1">### Data Cleaning</span>
+<span class="c1"># We filter `music_tracks.csv` to our five chosen genres (**hip-hop**, **classical**, **house**, **acoustic**, and **metal**), yielding **5,000** rows (1,000 per genre). In the data-generating process, Spotify's catalog export assigns tracks to genre playlists/buckets, meaning a single `track_id` can appear under more than one genre tag (4,911 unique `track_id`s across the 5,000 rows). We retain the 5,000 genre-tagged entries so each genre's catalog context is preserved during exploratory comparisons, drop the redundant `Unnamed: 0` export index, parse a numeric `release_year` from mixed `release_date` strings (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`), and add `duration_min` for readability. Note that `tempo` has missing (`NaN`) values that we leave intact for Step 3 rather than imputing prematurely.</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Clean the 5-genre subset and prepare a compact Markdown preview for the report</span>
+<span class="n">chosen_genres</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'hip-hop'</span><span class="p">,</span> <span class="s1">'classical'</span><span class="p">,</span> <span class="s1">'house'</span><span class="p">,</span> <span class="s1">'acoustic'</span><span class="p">,</span> <span class="s1">'metal'</span><span class="p">]</span>
+
+<span class="n">clean_df</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">tracks</span><span class="p">[</span><span class="n">tracks</span><span class="p">[</span><span class="s1">'track_genre'</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">chosen_genres</span><span class="p">)]</span>
+    <span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">'Unnamed: 0'</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="p">)</span>
+
+<span class="c1"># Parse release_year from YYYY, YYYY-MM, or YYYY-MM-DD strings</span>
+<span class="n">clean_df</span><span class="p">[</span><span class="s1">'release_year'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">[</span><span class="s1">'release_date'</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+    <span class="n">errors</span><span class="o">=</span><span class="s1">'coerce'</span>
+<span class="p">)</span>
+<span class="n">clean_df</span><span class="p">[</span><span class="s1">'duration_min'</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[</span><span class="s1">'duration_ms'</span><span class="p">]</span> <span class="o">/</span> <span class="mf">60000.0</span>
+<span class="n">clean_df</span><span class="p">[</span><span class="s1">'explicit'</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[</span><span class="s1">'explicit'</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
+
+<span class="n">preview_cols</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'track_name'</span><span class="p">,</span> <span class="s1">'artists'</span><span class="p">,</span> <span class="s1">'track_genre'</span><span class="p">,</span> <span class="s1">'popularity'</span><span class="p">,</span>
+    <span class="s1">'danceability'</span><span class="p">,</span> <span class="s1">'energy'</span><span class="p">,</span> <span class="s1">'explicit'</span><span class="p">,</span> <span class="s1">'release_year'</span>
+<span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Cleaned shape:"</span><span class="p">,</span> <span class="n">clean_df</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clean_df</span><span class="p">[</span><span class="n">preview_cols</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">to_markdown</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Cleaned shape: (5000, 23)
+| track_name                 | artists                | track_genre   |   popularity |   danceability |   energy | explicit   |   release_year |
+|:---------------------------|:-----------------------|:--------------|-------------:|---------------:|---------:|:-----------|---------------:|
+| Comedy                     | Gen Hoshino            | acoustic      |           73 |          0.676 |   0.461  | False      |           1974 |
+| Ghost - Acoustic           | Ben Woodward           | acoustic      |           55 |          0.42  |   0.166  | False      |           1995 |
+| To Begin Again             | Ingrid Michaelson;ZAYN | acoustic      |           57 |          0.438 |   0.359  | False      |           1973 |
+| Can't Help Falling In Love | Kina Grannis           | acoustic      |           71 |          0.266 |   0.0596 | False      |           2018 |
+| Hold On                    | Chord Overstreet       | acoustic      |           82 |          0.618 |   0.443  | False      |           2017 |
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Univariate Plot 1 (Plotly): Distribution of track popularity across the 5 genres</span>
+<span class="n">fig_univar_pop</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">,</span>
+    <span class="n">nbins</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s1">'track_genre'</span><span class="p">,</span>
+    <span class="n">barmode</span><span class="o">=</span><span class="s1">'overlay'</span><span class="p">,</span>
+    <span class="n">opacity</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s1">'Distribution of Track Popularity Across Five Spotify Genres'</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s1">'popularity'</span><span class="p">:</span> <span class="s1">'Popularity Score (0–100)'</span><span class="p">,</span> <span class="s1">'track_genre'</span><span class="p">:</span> <span class="s1">'Genre'</span><span class="p">,</span> <span class="s1">'count'</span><span class="p">:</span> <span class="s1">'Number of Tracks'</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">fig_univar_pop</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s1">'plotly_white'</span><span class="p">)</span>
+<span class="n">fig_univar_pop</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># Save interactive HTML for embedding in the website report</span>
+<span class="c1"># fig_univar_pop.write_html('assets/univariate-popularity.html', include_plotlyjs='cdn')</span>
+
+<span class="c1"># Univariate Plot 2 (Plotly): Distribution of danceability</span>
+<span class="n">fig_univar_dance</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s1">'danceability'</span><span class="p">,</span>
+    <span class="n">nbins</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s1">'Overall Distribution of Track Danceability (5-Genre Subset)'</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s1">'danceability'</span><span class="p">:</span> <span class="s1">'Danceability (0–1)'</span><span class="p">,</span> <span class="s1">'count'</span><span class="p">:</span> <span class="s1">'Number of Tracks'</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">fig_univar_dance</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s1">'plotly_white'</span><span class="p">)</span>
+<span class="n">fig_univar_dance</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Bivariate Plot 1 (Plotly): Popularity distribution by genre (box plot)</span>
+<span class="n">fig_bivar_box</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">box</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s1">'track_genre'</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s1">'track_genre'</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s1">'Track Popularity Distribution by Genre'</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s1">'track_genre'</span><span class="p">:</span> <span class="s1">'Genre'</span><span class="p">,</span> <span class="s1">'popularity'</span><span class="p">:</span> <span class="s1">'Popularity Score (0–100)'</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">fig_bivar_box</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s1">'plotly_white'</span><span class="p">,</span> <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fig_bivar_box</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># Bivariate Plot 2 (Plotly): Danceability vs. popularity colored by genre with trendlines</span>
+<span class="n">fig_bivar_scatter</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s1">'danceability'</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s1">'track_genre'</span><span class="p">,</span>
+    <span class="n">opacity</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span>
+    <span class="n">trendline</span><span class="o">=</span><span class="s1">'ols'</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s1">'Danceability vs. Popularity Across Genres'</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s1">'danceability'</span><span class="p">:</span> <span class="s1">'Danceability (0–1)'</span><span class="p">,</span> <span class="s1">'popularity'</span><span class="p">:</span> <span class="s1">'Popularity Score (0–100)'</span><span class="p">,</span> <span class="s1">'track_genre'</span><span class="p">:</span> <span class="s1">'Genre'</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">fig_bivar_scatter</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s1">'plotly_white'</span><span class="p">)</span>
+<span class="n">fig_bivar_scatter</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># Save interactive HTML for embedding in the website report</span>
+<span class="c1"># fig_bivar_scatter.write_html('assets/bivariate-danceability-popularity.html', include_plotlyjs='cdn')</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Grouped summary table by genre</span>
+<span class="n">genre_summary</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">clean_df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'track_genre'</span><span class="p">,</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+        <span class="n">tracks</span><span class="o">=</span><span class="p">(</span><span class="s1">'track_id'</span><span class="p">,</span> <span class="s1">'count'</span><span class="p">),</span>
+        <span class="n">mean_popularity</span><span class="o">=</span><span class="p">(</span><span class="s1">'popularity'</span><span class="p">,</span> <span class="s1">'mean'</span><span class="p">),</span>
+        <span class="n">median_popularity</span><span class="o">=</span><span class="p">(</span><span class="s1">'popularity'</span><span class="p">,</span> <span class="s1">'median'</span><span class="p">),</span>
+        <span class="n">mean_danceability</span><span class="o">=</span><span class="p">(</span><span class="s1">'danceability'</span><span class="p">,</span> <span class="s1">'mean'</span><span class="p">),</span>
+        <span class="n">mean_energy</span><span class="o">=</span><span class="p">(</span><span class="s1">'energy'</span><span class="p">,</span> <span class="s1">'mean'</span><span class="p">),</span>
+        <span class="n">explicit_pct</span><span class="o">=</span><span class="p">(</span><span class="s1">'explicit'</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"=== Genre Summary Table ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">genre_summary</span><span class="o">.</span><span class="n">to_markdown</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+
+<span class="c1"># Pivot table: Mean popularity by genre and explicit flag</span>
+<span class="n">pop_pivot</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">clean_df</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+        <span class="n">index</span><span class="o">=</span><span class="s1">'track_genre'</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="s1">'explicit'</span><span class="p">,</span>
+        <span class="n">values</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">,</span>
+        <span class="n">aggfunc</span><span class="o">=</span><span class="s1">'mean'</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="kc">False</span><span class="p">:</span> <span class="s1">'non_explicit_mean_pop'</span><span class="p">,</span> <span class="kc">True</span><span class="p">:</span> <span class="s1">'explicit_mean_pop'</span><span class="p">})</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Mean Popularity Pivot (Genre x Explicit) ==="</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pop_pivot</span><span class="o">.</span><span class="n">to_markdown</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>=== Genre Summary Table ===
+| track_genre   |   tracks |   mean_popularity |   median_popularity |   mean_danceability |   mean_energy |   explicit_pct |
+|:--------------|---------:|------------------:|--------------------:|--------------------:|--------------:|---------------:|
+| acoustic      |     1000 |             42.48 |                47   |                0.55 |          0.44 |            5.2 |
+| classical     |     1000 |             13.06 |                 3   |                0.38 |          0.19 |            0   |
+| hip-hop       |     1000 |             37.76 |                58   |                0.74 |          0.68 |           31.9 |
+| house         |     1000 |             34.16 |                41.5 |                0.67 |          0.76 |           10.7 |
+| metal         |     1000 |             43.7  |                57   |                0.46 |          0.84 |           14.2 |
+
+=== Mean Popularity Pivot (Genre x Explicit) ===
+| track_genre   |   non_explicit_mean_pop |   explicit_mean_pop |
+|:--------------|------------------------:|--------------------:|
+| acoustic      |                   43.15 |               30.35 |
+| classical     |                   13.06 |              nan    |
+| hip-hop       |                   44.54 |               23.29 |
+| house         |                   33.07 |               43.23 |
+| metal         |                   42.38 |               51.73 |
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-3:-Assessment-of-Missingness">Step 3: Assessment of Missingness<a class="anchor-link" href="#Step-3:-Assessment-of-Missingness">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Permutation test helper for missingness dependency</span>
+<span class="n">clean_df</span><span class="p">[</span><span class="s1">'tempo_is_na'</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[</span><span class="s1">'tempo'</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tvd_categorical</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">group_col</span><span class="p">,</span> <span class="n">miss_col</span><span class="o">=</span><span class="s1">'tempo_is_na'</span><span class="p">):</span>
+    <span class="c1"># Total Variation Distance between distributions of group_col for missing vs. non-missing</span>
+    <span class="n">p_miss</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="n">miss_col</span><span class="p">]][</span><span class="n">group_col</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">p_obs</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="n">miss_col</span><span class="p">]][</span><span class="n">group_col</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">p_miss</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">p_obs</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">p_miss</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">p_obs</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">diff_means_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">num_col</span><span class="p">,</span> <span class="n">miss_col</span><span class="o">=</span><span class="s1">'tempo_is_na'</span><span class="p">):</span>
+    <span class="c1"># Absolute difference in means between missing and non-missing groups</span>
+    <span class="n">m_mean</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="n">miss_col</span><span class="p">]][</span><span class="n">num_col</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">obs_mean</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="n">miss_col</span><span class="p">]][</span><span class="n">num_col</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="n">m_mean</span> <span class="o">-</span> <span class="n">obs_mean</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_permutation_test</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">stat_fn</span><span class="p">,</span> <span class="n">n_perm</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">obs_stat</span> <span class="o">=</span> <span class="n">stat_fn</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="n">perm_stats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_perm</span><span class="p">)</span>
+    <span class="n">shuffled</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_perm</span><span class="p">):</span>
+        <span class="c1"># Shuffle missingness indicator to simulate independence under null hypothesis</span>
+        <span class="n">shuffled</span><span class="p">[</span><span class="s1">'tempo_is_na'</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'tempo_is_na'</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+        <span class="n">perm_stats</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">stat_fn</span><span class="p">(</span><span class="n">shuffled</span><span class="p">)</span>
+    <span class="n">p_val</span> <span class="o">=</span> <span class="p">(</span><span class="n">perm_stats</span> <span class="o">&gt;=</span> <span class="n">obs_stat</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">obs_stat</span><span class="p">,</span> <span class="n">perm_stats</span><span class="p">,</span> <span class="n">p_val</span>
+
+<span class="c1"># 1. Test dependency on categorical 'track_genre' using TVD</span>
+<span class="n">obs_tvd</span><span class="p">,</span> <span class="n">perm_tvd</span><span class="p">,</span> <span class="n">p_tvd</span> <span class="o">=</span> <span class="n">run_permutation_test</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">tvd_categorical</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s1">'track_genre'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"track_genre (TVD): observed=</span><span class="si">{</span><span class="n">obs_tvd</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, p-value=</span><span class="si">{</span><span class="n">p_tvd</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># 2. Test dependency on numeric 'energy' using |diff in means|</span>
+<span class="n">obs_eng</span><span class="p">,</span> <span class="n">perm_eng</span><span class="p">,</span> <span class="n">p_eng</span> <span class="o">=</span> <span class="n">run_permutation_test</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">diff_means_numeric</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s1">'energy'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"energy (|diff means|): observed=</span><span class="si">{</span><span class="n">obs_eng</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, p-value=</span><span class="si">{</span><span class="n">p_eng</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># 3. Test independence from a candidate numeric column (e.g., 'valence' or 'duration_ms')</span>
+<span class="n">obs_dur</span><span class="p">,</span> <span class="n">perm_dur</span><span class="p">,</span> <span class="n">p_dur</span> <span class="o">=</span> <span class="n">run_permutation_test</span><span class="p">(</span>
+    <span class="n">clean_df</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">diff_means_numeric</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s1">'duration_ms'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duration_ms (|diff means|): observed=</span><span class="si">{</span><span class="n">obs_dur</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, p-value=</span><span class="si">{</span><span class="n">p_dur</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>track_genre (TVD): observed=0.2600, p-value=0.0000
+energy (|diff means|): observed=0.1983, p-value=0.0000
+duration_ms (|diff means|): observed=3326.96, p-value=0.4040
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-4:-Hypothesis-Testing">Step 4: Hypothesis Testing<a class="anchor-link" href="#Step-4:-Hypothesis-Testing">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Permutation test comparing mean popularity between explicit and non-explicit tracks</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">diff_in_means</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">group_col</span><span class="o">=</span><span class="s1">'explicit'</span><span class="p">,</span> <span class="n">val_col</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">):</span>
+    <span class="c1"># Difference in mean popularity: explicit (True) minus non-explicit (False)</span>
+    <span class="n">mean_exp</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="n">group_col</span><span class="p">],</span> <span class="n">val_col</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">mean_nonexp</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="n">group_col</span><span class="p">],</span> <span class="n">val_col</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">mean_exp</span> <span class="o">-</span> <span class="n">mean_nonexp</span>
+
+<span class="n">n_perm</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="n">obs_diff</span> <span class="o">=</span> <span class="n">diff_in_means</span><span class="p">(</span><span class="n">clean_df</span><span class="p">)</span>
+<span class="n">perm_diffs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_perm</span><span class="p">)</span>
+<span class="n">perm_df</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[[</span><span class="s1">'explicit'</span><span class="p">,</span> <span class="s1">'popularity'</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_perm</span><span class="p">):</span>
+    <span class="c1"># Shuffle explicit labels under the null hypothesis of exchangeability</span>
+    <span class="n">perm_df</span><span class="p">[</span><span class="s1">'explicit'</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">clean_df</span><span class="p">[</span><span class="s1">'explicit'</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="n">perm_diffs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">diff_in_means</span><span class="p">(</span><span class="n">perm_df</span><span class="p">)</span>
+
+<span class="c1"># Two-sided empirical p-value</span>
+<span class="n">p_value</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">perm_diffs</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">obs_diff</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Observed mean popularity diff (Explicit - Non-Explicit): </span><span class="si">{</span><span class="n">obs_diff</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Two-sided permutation p-value (n=</span><span class="si">{</span><span class="n">n_perm</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Observed mean popularity diff (Explicit - Non-Explicit): -0.4522
+Two-sided permutation p-value (n=1000): 0.7260
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Hypothesis Test 2: High danceability (&gt;= 0.60) vs. lower danceability (&lt; 0.60) mean popularity</span>
+<span class="n">clean_df</span><span class="p">[</span><span class="s1">'high_danceability'</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[</span><span class="s1">'danceability'</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.60</span>
+
+<span class="n">obs_diff_dance</span> <span class="o">=</span> <span class="n">diff_in_means</span><span class="p">(</span><span class="n">clean_df</span><span class="p">,</span> <span class="n">group_col</span><span class="o">=</span><span class="s1">'high_danceability'</span><span class="p">,</span> <span class="n">val_col</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">)</span>
+<span class="n">perm_diffs_dance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n_perm</span><span class="p">)</span>
+<span class="n">perm_df_dance</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[[</span><span class="s1">'high_danceability'</span><span class="p">,</span> <span class="s1">'popularity'</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_perm</span><span class="p">):</span>
+    <span class="c1"># Shuffle high_danceability labels under the null hypothesis of exchangeability</span>
+    <span class="n">perm_df_dance</span><span class="p">[</span><span class="s1">'high_danceability'</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">clean_df</span><span class="p">[</span><span class="s1">'high_danceability'</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+    <span class="n">perm_diffs_dance</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">diff_in_means</span><span class="p">(</span><span class="n">perm_df_dance</span><span class="p">,</span> <span class="n">group_col</span><span class="o">=</span><span class="s1">'high_danceability'</span><span class="p">,</span> <span class="n">val_col</span><span class="o">=</span><span class="s1">'popularity'</span><span class="p">)</span>
+
+<span class="c1"># Two-sided empirical p-value</span>
+<span class="n">p_value_dance</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">perm_diffs_dance</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">obs_diff_dance</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Observed mean popularity diff (High - Lower Danceability): </span><span class="si">{</span><span class="n">obs_diff_dance</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Two-sided permutation p-value (n=</span><span class="si">{</span><span class="n">n_perm</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">p_value_dance</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Optional Plotly visualization of the permutation null distribution for Hypothesis 2</span>
+<span class="n">fig_perm_dance</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">perm_diffs_dance</span><span class="p">,</span>
+    <span class="n">nbins</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s1">'Permutation Null Distribution: Mean Popularity Diff (High vs. Lower Danceability)'</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="s1">'Difference in Mean Popularity (High - Lower Danceability)'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">:</span> <span class="s1">'Count'</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">fig_perm_dance</span><span class="o">.</span><span class="n">add_vline</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">obs_diff_dance</span><span class="p">,</span>
+    <span class="n">line_dash</span><span class="o">=</span><span class="s1">'dash'</span><span class="p">,</span>
+    <span class="n">line_color</span><span class="o">=</span><span class="s1">'red'</span><span class="p">,</span>
+    <span class="n">annotation_text</span><span class="o">=</span><span class="sa">f</span><span class="s1">'Observed = </span><span class="si">{</span><span class="n">obs_diff_dance</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+    <span class="n">annotation_position</span><span class="o">=</span><span class="s1">'top left'</span>
+<span class="p">)</span>
+<span class="n">fig_perm_dance</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s1">'plotly_white'</span><span class="p">)</span>
+<span class="n">fig_perm_dance</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Observed mean popularity diff (High - Lower Danceability): 3.2432
+Two-sided permutation p-value (n=1000): 0.0000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-5:-Framing-a-Prediction-Problem">Step 5: Framing a Prediction Problem<a class="anchor-link" href="#Step-5:-Framing-a-Prediction-Problem">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-5:-Framing-a-Prediction-Problem">Step 5: Framing a Prediction Problem<a class="anchor-link" href="#Step-5:-Framing-a-Prediction-Problem">¶</a></h2><ul>
+<li><strong>Prediction Task &amp; Type:</strong> Binary classification predicting whether a track is <strong>high-popularity</strong> (<code>is_high_popularity = 1</code> if <code>popularity &gt;= 50</code>, else <code>0</code>), where ~42.1% of tracks in our five-genre subset meet this threshold.</li>
+<li><strong>Response Variable &amp; Rationale:</strong> We binarize <code>popularity</code> at <code>50</code> rather than using raw <code>popularity</code> or a higher cutoff like <code>70</code> so the positive class is reasonably balanced for classification while capturing tracks with above-average mainstream traction in our five genres.</li>
+<li><strong>Evaluation Metric &amp; Rationale:</strong> We use <strong>F1-score</strong> (alongside accuracy, precision, and recall) as our primary selection and evaluation metric because it balances precision and recall on a moderately skewed binary target (~42% positive).</li>
+<li><strong>Prediction-Time Validity (No Leakage):</strong> We only use pre-existing audio and metadata attributes (<code>danceability</code>, <code>energy</code>, <code>loudness</code>, <code>acousticness</code>, <code>valence</code>, <code>duration_ms</code>, <code>tempo</code>, <code>explicit</code>, and <code>track_genre</code>). We exclude <code>popularity</code> itself as an input feature so the model does not leak the target or rely on post-outcome popularity signals.</li>
+</ul>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span><span class="p">,</span> <span class="n">GridSearchCV</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">f1_score</span><span class="p">,</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">precision_score</span><span class="p">,</span> <span class="n">recall_score</span><span class="p">,</span>
+    <span class="n">classification_report</span><span class="p">,</span> <span class="n">ConfusionMatrixDisplay</span>
+<span class="p">)</span>
+
+<span class="c1"># Define binary response variable: 1 if popularity &gt;= 50, else 0</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">clean_df</span><span class="p">[</span><span class="s1">'popularity'</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># Features known prior to/at prediction time (excluding 'popularity' to avoid leakage)</span>
+<span class="n">base_num_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'danceability'</span><span class="p">,</span> <span class="s1">'energy'</span><span class="p">,</span> <span class="s1">'loudness'</span><span class="p">,</span> <span class="s1">'acousticness'</span><span class="p">,</span> <span class="s1">'valence'</span><span class="p">,</span> <span class="s1">'duration_ms'</span><span class="p">]</span>
+<span class="n">base_cat_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'track_genre'</span><span class="p">,</span> <span class="s1">'explicit'</span><span class="p">]</span>
+
+<span class="n">X_base</span> <span class="o">=</span> <span class="n">clean_df</span><span class="p">[</span><span class="n">base_num_cols</span> <span class="o">+</span> <span class="n">base_cat_cols</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="c1"># Stratified 80/20 split (reused across Steps 6, 7, and 8 for fair comparison)</span>
+<span class="n">X_train_b</span><span class="p">,</span> <span class="n">X_test_b</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X_base</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Train size: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_train_b</span><span class="p">)</span><span class="si">}</span><span class="s2">, Test size: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_test_b</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Positive class rate (popularity &gt;= 50): </span><span class="si">{</span><span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>
+<span class="ansi-cyan-fg">  File </span><span class="ansi-green-fg">"/var/folders/x2/ng_jsnv15yz8346yv8wmmh5w0000gn/T/ipykernel_840/2441133255.py"</span><span class="ansi-cyan-fg">, line </span><span class="ansi-green-fg">3</span>
+<span class="ansi-red-fg">    - Prediction Task &amp; Type:** Binary classification predicting whether a track is **high-popularity** (`is_high_popularity = 1` if `popularity &gt;= 50`, else `0`), where ~42.1% of tracks in our five-genre subset meet this threshold.</span>
+                 ^
+<span class="ansi-red-fg">SyntaxError</span><span class="ansi-red-fg">:</span> invalid syntax
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-6:-Baseline-Model">Step 6: Baseline Model<a class="anchor-link" href="#Step-6:-Baseline-Model">¶</a></h2>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -7875,27 +8418,57 @@ pip<span class="w"> </span>install<span class="w"> </span>librosa
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Mel spectrograms across all genres — each genre has a distinct frequency signature</span>
-<span class="n">cols</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="n">rows</span> <span class="o">=</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">cols</span>
-
-<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">rows</span><span class="p">))</span>
-<span class="n">axes</span> <span class="o">=</span> <span class="n">axes</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
-
-<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">genre</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">genres_list</span><span class="p">):</span>
-    <span class="n">y</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">S_dB</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">power_to_db</span><span class="p">(</span><span class="n">librosa</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">melspectrogram</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">),</span> <span class="n">ref</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
-    <span class="n">librosa</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">specshow</span><span class="p">(</span><span class="n">S_dB</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">,</span> <span class="n">x_axis</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">y_axis</span><span class="o">=</span><span class="s2">"mel"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"magma"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">genre</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
-
-<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">[</span><span class="n">n</span><span class="p">:]:</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-
-<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"Mel Spectrograms by Genre"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-7:-Final-Model">Step 7: Final Model<a class="anchor-link" href="#Step-7:-Final-Model">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Step-8:-Fairness-Analysis">Step 8: Fairness Analysis<a class="anchor-link" href="#Step-8:-Fairness-Analysis">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO</span>
 </pre></div>
 </div>
 </div>
